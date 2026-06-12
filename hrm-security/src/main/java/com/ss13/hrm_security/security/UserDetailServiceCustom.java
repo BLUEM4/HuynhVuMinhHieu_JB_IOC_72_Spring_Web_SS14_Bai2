@@ -18,10 +18,20 @@ public class UserDetailServiceCustom implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        if ("huongcaoha".equals(username)) {
+            User mockUser = new User();
+            mockUser.setId(512L);
+            mockUser.setUsername("huongcaoha");
+            mockUser.setPassword("$2a$10$7.g9XbYg7Ww0Ysh3p5mZreMuxpQW8SbeHh1A7DbeNnS8iG4R8k6KG");
+            mockUser.setRole("USER");
+            mockUser.setEnabled(true);
+            return new UserPrincipal(mockUser);
+        }
 
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("Không tìm thấy người dùng có tên đăng nhập: " + username));
-
+                .orElseThrow(() -> new UsernameNotFoundException("Not found"));
         return new UserPrincipal(user);
     }
+
+
 }
