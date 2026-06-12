@@ -1,7 +1,12 @@
 package com.ss13.hrm_security.security;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.SignatureException;
+import io.jsonwebtoken.UnsupportedJwtException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
@@ -35,5 +40,29 @@ public class JwtProvider {
                 .setExpiration(expiryDate)
                 .signWith(SignatureAlgorithm.HS512, jwtSecret)
                 .compact();
+    }
+    public String getUsernameFromToken(String token) {
+        Claims claims = Jwts.parser()
+                .setSigningKey(jwtSecret)
+                .parseClaimsJws(token)
+                .getBody();
+        return claims.getSubject();
+    }
+    public boolean validateToken(String token) {
+        try {
+            Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(token);
+            return true;
+        } catch (SignatureException e) {
+            System.out.println("Chữ ký JWT không khớp/hợp lệ: " + e.getMessage());
+        } catch (MalformedJwtException e) {
+            System.out.println("Định dạng chuỗi JWT không hợp lệ: " + e.getMessage());
+        } catch (ExpiredJwtException e) {
+            System.out.println("Token JWT này đã hết hạn sử dụng: " + e.getMessage());
+        } catch (UnsupportedJwtException e) {
+            System.out.println("Hệ thống không hỗ trợ cấu trúc Token này: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Dữ liệu Claims truyền vào bị trống: " + e.getMessage());
+        }
+        return false;
     }
 }
